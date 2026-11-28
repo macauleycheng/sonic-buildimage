@@ -5,7 +5,8 @@ SHELL = /bin/bash
 MAIN_TARGET = $(LLDPD)
 DERIVED_TARGETS = $(LIBLLDPCTL) $(LLDPD_DBG)
 
-LLDP_URL = https://sonicstorage.blob.core.windows.net/debian/pool/main/l/lldpd
+# sonicstorage.blob.core.windows.net returns HTTP 403; use snapshot.debian.org
+LLDP_URL = https://snapshot.debian.org/archive/debian/20190710T000000Z/pool/main/l/lldpd
 
 DSC_FILE = lldpd_$(LLDPD_VERSION_FULL).dsc
 ORIG_FILE = lldpd_$(LLDPD_VERSION).orig.tar.gz
