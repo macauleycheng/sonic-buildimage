@@ -56,6 +56,15 @@ $(eval $(call add_derived_package,$(LIBSNMP_BASE),$(LIBSNMP_DBG)))
 
 LIBSNMP_DEV = libsnmp-dev_$(SNMPD_VERSION_FULL)_$(CONFIGURED_ARCH).deb
 $(LIBSNMP_DEV)_DEPENDS += $(LIBSNMP)
+ifeq ($(BLDENV),bullseye)
+# libsnmp-dev requires the exact same libnetsnmptrapd40 version; build and
+# install ours so a newer one from the slave image does not block it
+LIBNETSNMPTRAPD = libnetsnmptrapd40_$(SNMPD_VERSION_FULL)_$(CONFIGURED_ARCH).deb
+$(LIBNETSNMPTRAPD)_DEPENDS += $(LIBSNMP)
+$(LIBNETSNMPTRAPD)_RDEPENDS += $(LIBSNMP)
+$(eval $(call add_derived_package,$(LIBSNMP_BASE),$(LIBNETSNMPTRAPD)))
+$(LIBSNMP_DEV)_DEPENDS += $(LIBNETSNMPTRAPD)
+endif
 $(eval $(call add_derived_package,$(LIBSNMP_BASE),$(LIBSNMP_DEV)))
 
 LIBSNMP_PERL = libsnmp-perl_$(SNMPD_VERSION_FULL)_$(CONFIGURED_ARCH).deb
