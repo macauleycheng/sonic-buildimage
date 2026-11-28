@@ -10,3 +10,6 @@ $(FS_S5800_48T4S_PLATFORM_MODULE)_SRC_PATH = $(PLATFORM_PATH)/sonic-platform-mod
 $(FS_S5800_48T4S_PLATFORM_MODULE)_DEPENDS += $(LINUX_HEADERS) $(LINUX_HEADERS_COMMON)
 $(FS_S5800_48T4S_PLATFORM_MODULE)_PLATFORM = arm64-fs_s5800_48t4s-r0
 SONIC_DPKG_DEBS += $(FS_S5800_48T4S_PLATFORM_MODULE)
+# Both this package and the e530 modules compile ../../centec/centec-dal in
+# place; building them in parallel corrupts each other's objects.
+$(FS_S5800_48T4S_PLATFORM_MODULE)_AFTER += $(CENTEC_E530_48T4X_P_PLATFORM_MODULE)
