@@ -31,7 +31,8 @@ endif
 ifeq ($(CROSS_BUILD_ENVIRON), y)
 	git reset --hard
 endif
-	git checkout master
+	# Stay detached at the built commit instead of switching to master, so the
+	# submodule content (and its cache hash) is unchanged after the build
 	git branch -D $(FRR_BRANCH)
 	popd
 	mv $(DERIVED_TARGET) $* $(DEST)/

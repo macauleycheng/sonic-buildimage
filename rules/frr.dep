@@ -7,7 +7,8 @@ DEP_FILES   += $(addprefix $(SPATH)/,$(shell cd $(SPATH) && git ls-files |grep -
 # Account for source files under the frr submodule directory as well.
 # Remove all the symbolic link files
 FRR_SPATH   := $(SPATH)/frr
-SMDEP_FILES := $(addprefix $(FRR_SPATH)/,$(shell cd $(FRR_SPATH) && git ls-files \
+SMDEP_FILES := $(addprefix $(FRR_SPATH)/,$(shell cd $(FRR_SPATH) && git ls-files -s \
+			| grep -v '^120000' | cut -f2 \
 			| grep -Ev -e 'debian/changelog$$$$' \
 			-e '^tests/topotests/bgp_instance_del_test/ce[0-9]$$$$' \
 			-e '^tests/topotests/bgp_instance_del_test/r[0-9]$$$$' \
