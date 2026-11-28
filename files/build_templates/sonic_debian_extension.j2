@@ -215,6 +215,9 @@ SONIC_UTILITIES_PY3_WHEEL_NAME=$(basename {{sonic_utilities_py3_wheel_path}})
 sudo cp {{sonic_utilities_py3_wheel_path}} $FILESYSTEM_ROOT/$SONIC_UTILITIES_PY3_WHEEL_NAME
 sudo https_proxy=$https_proxy LANG=C chroot $FILESYSTEM_ROOT pip3 install $SONIC_UTILITIES_PY3_WHEEL_NAME
 sudo rm -rf $FILESYSTEM_ROOT/$SONIC_UTILITIES_PY3_WHEEL_NAME
+# docker-py 6.1.1 breaks with requests >= 2.32 ("Not supported URL scheme
+# http+docker"); pin the version recorded for this release
+sudo https_proxy=$https_proxy LANG=C chroot $FILESYSTEM_ROOT pip3 install 'requests==2.31.0'
 
 # Install sonic-utilities data files (and any dependencies via 'apt-get -y install -f')
 sudo dpkg --root=$FILESYSTEM_ROOT -i $debs_path/sonic-utilities-data_*.deb || \
@@ -238,14 +241,26 @@ sudo LANG=C DEBIAN_FRONTEND=noninteractive chroot $FILESYSTEM_ROOT apt-get -y in
 # Mark runtime dependencies as manually installed to avoid them being auto-removed while uninstalling build dependencies
 sudo LANG=C DEBIAN_FRONTEND=noninteractive chroot $FILESYSTEM_ROOT apt-mark manual gir1.2-glib-2.0 libdbus-1-3 libgirepository-1.0-1 libsystemd0 python3-dbus
 
+# Pin the source-built dependencies of sonic-host-services to the versions
+# recorded for this release (files/build/versions/host-image/versions-py3);
+# newer PyGObject needs girepository-2.0, which bullseye does not have.
+# PIP_CONSTRAINT also applies inside pip's isolated build environments.
+HOST_SERVICES_PIP_CONSTRAINT=/tmp/host-services-constraints.txt
+sudo tee $FILESYSTEM_ROOT$HOST_SERVICES_PIP_CONSTRAINT > /dev/null <<'EOF'
+dbus-python==1.2.16
+pycairo==1.23.0
+PyGObject==3.44.1
+systemd-python==235
+EOF
+
 # Install systemd-python for SONiC host services
-sudo https_proxy=$https_proxy LANG=C chroot $FILESYSTEM_ROOT pip3 install systemd-python
+for i in 1 2 3; do sudo https_proxy=$https_proxy PIP_CONSTRAINT=$HOST_SERVICES_PIP_CONSTRAINT LANG=C chroot $FILESYSTEM_ROOT pip3 install systemd-python && break; [ $i -lt 3 ] || exit 1; done
 
 # Install SONiC host services package
 SONIC_HOST_SERVICES_PY3_WHEEL_NAME=$(basename {{sonic_host_services_py3_wheel_path}})
 sudo cp {{sonic_host_services_py3_wheel_path}} $FILESYSTEM_ROOT/$SONIC_HOST_SERVICES_PY3_WHEEL_NAME
-sudo https_proxy=$https_proxy LANG=C chroot $FILESYSTEM_ROOT pip3 install $SONIC_HOST_SERVICES_PY3_WHEEL_NAME
-sudo rm -rf $FILESYSTEM_ROOT/$SONIC_HOST_SERVICES_PY3_WHEEL_NAME
+for i in 1 2 3; do sudo https_proxy=$https_proxy PIP_CONSTRAINT=$HOST_SERVICES_PIP_CONSTRAINT LANG=C chroot $FILESYSTEM_ROOT pip3 install $SONIC_HOST_SERVICES_PY3_WHEEL_NAME && break; [ $i -lt 3 ] || exit 1; done
+sudo rm -rf $FILESYSTEM_ROOT/$SONIC_HOST_SERVICES_PY3_WHEEL_NAME $FILESYSTEM_ROOT$HOST_SERVICES_PIP_CONSTRAINT
 
 # Install SONiC host services data files (and any dependencies via 'apt-get -y install -f')
 sudo dpkg --root=$FILESYSTEM_ROOT -i $debs_path/sonic-host-services-data_*.deb || \
@@ -354,7 +369,10 @@ sudo chmod 755 $FILESYSTEM_ROOT/usr/bin/restart_service
 sudo LANG=C DEBIAN_FRONTEND=noninteractive chroot $FILESYSTEM_ROOT apt-get -y install smartmontools=7.2-1
 
 # Install custom-built openssh sshd
-sudo dpkg --root=$FILESYSTEM_ROOT -i $debs_path/openssh-server_${OPENSSH_VERSION}_*.deb
+# Install the matching client and sftp-server in the same transaction
+sudo dpkg --root=$FILESYSTEM_ROOT -i $debs_path/openssh-client_${OPENSSH_VERSION}_*.deb \
+    $debs_path/openssh-sftp-server_${OPENSSH_VERSION}_*.deb \
+    $debs_path/openssh-server_${OPENSSH_VERSION}_*.deb
 
 {% if sonic_asic_platform == 'broadcom' %}
 # Install custom-built flashrom
