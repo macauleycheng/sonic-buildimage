@@ -40,7 +40,23 @@ if [ "$ENABLE_VERSION_CONTROL_DEB" != "y" ] || [ ! -d files/build/versions/host-
         sudo rm $FILESYSTEM_ROOT/proc -rf
         sudo mkdir $FILESYSTEM_ROOT/proc
         sudo mount -t proc proc $FILESYSTEM_ROOT/proc
-        sudo LANG=C chroot $FILESYSTEM_ROOT /debootstrap/debootstrap --second-stage
+        if [[ $MULTIARCH_QEMU_ENVIRON == y ]]; then
+            # qemu-user crashes the static-pie ldconfig at random; retry it
+            # during the second stage, and keep dpkg from replacing the wrapper
+            sudo cp -a $FILESYSTEM_ROOT/sbin/ldconfig $FILESYSTEM_ROOT/sbin/ldconfig.real
+            printf '#!/bin/sh\nfor i in 1 2 3 4 5 6 7 8 9 10; do /sbin/ldconfig.real "$@" && exit 0; done\nexit 1\n' | \
+                sudo tee $FILESYSTEM_ROOT/sbin/ldconfig > /dev/null
+            sudo chmod 755 $FILESYSTEM_ROOT/sbin/ldconfig
+            sudo mkdir -p $FILESYSTEM_ROOT/etc/dpkg/dpkg.cfg.d
+            echo 'path-exclude=/sbin/ldconfig' | sudo tee $FILESYSTEM_ROOT/etc/dpkg/dpkg.cfg.d/99-qemu-ldconfig > /dev/null
+        fi
+        SECOND_STAGE_RET=0
+        sudo LANG=C chroot $FILESYSTEM_ROOT /debootstrap/debootstrap --second-stage || SECOND_STAGE_RET=$?
+        if [[ $MULTIARCH_QEMU_ENVIRON == y ]]; then
+            sudo rm -f $FILESYSTEM_ROOT/etc/dpkg/dpkg.cfg.d/99-qemu-ldconfig
+            sudo mv -f $FILESYSTEM_ROOT/sbin/ldconfig.real $FILESYSTEM_ROOT/sbin/ldconfig
+        fi
+        (exit $SECOND_STAGE_RET)
     else
         sudo http_proxy=$HTTP_PROXY SKIP_BUILD_HOOK=y debootstrap --variant=minbase --arch $CONFIGURED_ARCH $IMAGE_DISTRO $FILESYSTEM_ROOT "$MIRROR_URL"
     fi

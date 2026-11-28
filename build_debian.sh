@@ -97,6 +97,21 @@ sudo SONIC_VERSION_CACHE=${SONIC_VERSION_CACHE} \
 
 sudo chown root:root $FILESYSTEM_ROOT
 
+## Under qemu-user the static-pie /sbin/ldconfig segfaults at random (about
+## 1 run in 5), which fails the libc-bin trigger. Wrap it with retries while
+## the image is built; the original binary is restored before packing.
+if [[ $MULTIARCH_QEMU_ENVIRON == y ]]; then
+    sudo LANG=C chroot $FILESYSTEM_ROOT dpkg-divert --local --rename --add /sbin/ldconfig
+    sudo tee $FILESYSTEM_ROOT/sbin/ldconfig > /dev/null <<'EOF'
+#!/bin/sh
+for i in 1 2 3 4 5 6 7 8 9 10; do
+    /sbin/ldconfig.distrib "$@" && exit 0
+done
+exit 1
+EOF
+    sudo chmod 755 $FILESYSTEM_ROOT/sbin/ldconfig
+fi
+
 ## Config hostname and hosts, otherwise 'sudo ...' will complain 'sudo: unable to resolve host ...'
 sudo LANG=C chroot $FILESYSTEM_ROOT /bin/bash -c "echo '$HOSTNAME' > /etc/hostname"
 sudo LANG=C chroot $FILESYSTEM_ROOT /bin/bash -c "echo '127.0.0.1       $HOSTNAME' >> /etc/hosts"
@@ -754,6 +769,13 @@ sudo LANG=C chroot $FILESYSTEM_ROOT apt-get -y autoremove
 sudo LANG=C chroot $FILESYSTEM_ROOT apt-get autoclean
 sudo LANG=C chroot $FILESYSTEM_ROOT apt-get clean
 sudo LANG=C chroot $FILESYSTEM_ROOT bash -c 'rm -rf /usr/share/doc/* /usr/share/locale/* /var/lib/apt/lists/* /tmp/*'
+
+## Restore the real ldconfig diverted above for qemu builds
+if [[ $MULTIARCH_QEMU_ENVIRON == y ]]; then
+    sudo rm -f $FILESYSTEM_ROOT/sbin/ldconfig
+    sudo LANG=C chroot $FILESYSTEM_ROOT dpkg-divert --local --rename --remove /sbin/ldconfig
+    sudo LANG=C chroot $FILESYSTEM_ROOT /sbin/ldconfig || sudo LANG=C chroot $FILESYSTEM_ROOT /sbin/ldconfig || true
+fi
 
 ## Clean up proxy
 [ -n "$http_proxy" ] && sudo rm -f $FILESYSTEM_ROOT/etc/apt/apt.conf.d/01proxy
