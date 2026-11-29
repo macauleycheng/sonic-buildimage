@@ -1,0 +1,6 @@
+# setup_requires of sonic-ycabled is unpinned; the latest grpcio-tools pulls
+# a setuptools that the setuptools 49 in the slave cannot load.
+# Match the versions used at runtime by docker-platform-monitor.
+grpcio==1.39.0
+grpcio-tools==1.39.0
+protobuf==3.20.3
