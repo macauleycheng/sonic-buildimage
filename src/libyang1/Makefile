@@ -3,7 +3,7 @@ SHELL = /bin/bash
 .SHELLFLAGS += -e
 
 # sonicstorage.blob.core.windows.net returns HTTP 403; use snapshot.debian.org
-LIBYANG_URL = https://snapshot.debian.org/archive/debian/20200910T000000Z/pool/main/liby/libyang
+LIBYANG_URL = http://deb.debian.org/debian/pool/main/liby/libyang
 
 DSC_FILE = libyang_$(LIBYANG1_FULLVERSION).dsc
 ORIG_FILE = libyang_$(LIBYANG1_VERSION).orig.tar.gz

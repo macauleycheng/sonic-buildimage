@@ -9,7 +9,7 @@ $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	rm -rf ./kdump-tools-$(KDUMP_TOOLS_VERSION)*
 
 	# Get kdump-tools release
-	dget https://snapshot.debian.org/archive/debian/20210730T000000Z/pool/main/k/kdump-tools/kdump-tools_$(KDUMP_TOOLS_VERSION).dsc
+	dget http://deb.debian.org/debian/pool/main/k/kdump-tools/kdump-tools_$(KDUMP_TOOLS_VERSION).dsc
 	pushd ./kdump-tools-$(KDUMP_TOOLS_VERSION)
 
 	git init
