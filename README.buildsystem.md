@@ -208,6 +208,17 @@ $ make list
 
 All target groups are used by one or another recipe, so use those recipes as a reference when adding new ones.
 
+### Build region
+
+The build selects upstream mirrors with `SONIC_BUILD_REGION`. It defaults
+to `global`, which uses official Debian, PyPI, Go and GitHub endpoints.
+Set `SONIC_BUILD_REGION=cn` to use China mirrors during the build:
+
+    SONIC_BUILD_REGION=cn make target/sonic-centec-arm64.bin ...
+
+`MIRROR_URLS` and `MIRROR_SECURITY_URLS` are not changed by this option,
+so cached deb flags remain valid.
+
 ## Build debug dockers and debug SONiC installer image:
 Using 'INSTALL_DEBUG_TOOLS=y' builds the debug image.
 
