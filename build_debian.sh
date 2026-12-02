@@ -129,13 +129,11 @@ sudo LANG=C chroot $FILESYSTEM_ROOT mount
 scripts/build_mirror_config.sh files/apt $CONFIGURED_ARCH $IMAGE_DISTRO 
 sudo cp files/apt/sources.list.$CONFIGURED_ARCH $FILESYSTEM_ROOT/etc/apt/sources.list
 
-# ROUND24: speed up final-image apt (flags-safe: does not touch MIRROR_URLS).
-# archive.debian.org security is ~96KB/s here; aliyun is ~4.4MB/s and complete.
-# tuna main is fast/complete; tuna security pool lacks pinned versions -> keep aliyun.
+# Use regional mirrors during final image assembly (flags-safe).
 sudo sed -i \
-  -e 's|http://archive.debian.org/debian/ bullseye |https://mirrors.tuna.tsinghua.edu.cn/debian/ bullseye |g' \
-  -e 's|http://archive.debian.org/debian/ bullseye-updates |https://mirrors.tuna.tsinghua.edu.cn/debian/ bullseye-updates |g' \
-  -e 's|http://archive.debian.org/debian-security/ bullseye-security |http://mirrors.aliyun.com/debian-archive/debian-security/ bullseye-security |g' \
+  -e "s|http://archive.debian.org/debian/ bullseye |${SONIC_DEB_MIRROR} bullseye |g" \
+  -e "s|http://archive.debian.org/debian/ bullseye-updates |${SONIC_DEB_MIRROR} bullseye-updates |g" \
+  -e "s|http://archive.debian.org/debian-security/ bullseye-security |${SONIC_SECURITY_MIRROR} bullseye-security |g" \
   $FILESYSTEM_ROOT/etc/apt/sources.list
 echo '[ROUND24] final-image apt sources:' && cat $FILESYSTEM_ROOT/etc/apt/sources.list
 sudo cp files/apt/apt.conf.d/{81norecommends,apt-{clean,gzip-indexes,no-languages},no-check-valid-until,apt-multiple-retries} $FILESYSTEM_ROOT/etc/apt/apt.conf.d/
@@ -280,10 +278,10 @@ if [[ $CONFIGURED_ARCH == armhf ]]; then
     # update ssl ca certificates for secure pem
     sudo https_proxy=$https_proxy LANG=C chroot $FILESYSTEM_ROOT c_rehash
 fi
-sudo https_proxy=$https_proxy LANG=C chroot $FILESYSTEM_ROOT curl -o /tmp/docker.asc -fsSL https://mirrors.aliyun.com/docker-ce/linux/debian/gpg
+sudo https_proxy=$https_proxy LANG=C chroot $FILESYSTEM_ROOT curl -o /tmp/docker.asc -fsSL ${SONIC_DOCKER_CE_URL}/gpg
 sudo LANG=C chroot $FILESYSTEM_ROOT mv /tmp/docker.asc /etc/apt/trusted.gpg.d/
 sudo LANG=C chroot $FILESYSTEM_ROOT add-apt-repository \
-                                    "deb [arch=$CONFIGURED_ARCH] https://mirrors.aliyun.com/docker-ce/linux/debian $IMAGE_DISTRO stable"
+                                    "deb [arch=$CONFIGURED_ARCH] ${SONIC_DOCKER_CE_URL} $IMAGE_DISTRO stable"
 sudo LANG=C chroot $FILESYSTEM_ROOT apt-get update
 sudo LANG=C chroot $FILESYSTEM_ROOT apt-get -y install docker-ce=${DOCKER_VERSION} docker-ce-cli=${DOCKER_VERSION} containerd.io=${CONTAINERD_IO_VERSION}
 
