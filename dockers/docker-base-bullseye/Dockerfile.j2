@@ -28,8 +28,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Configure data sources for apt/dpkg
 COPY ["dpkg_01_drop", "/etc/dpkg/dpkg.cfg.d/01_drop"]
 COPY ["sources.list.{{ CONFIGURED_ARCH }}", "/etc/apt/sources.list"]
-# archive.debian.org is unreachable/unsigned in this env; use deb.debian.org (bullseye still hosted there)
-RUN sed -i 's|http://archive.debian.org/debian/ bullseye |http://deb.debian.org/debian/ bullseye |g; s|http://archive.debian.org/debian/ bullseye-updates |http://deb.debian.org/debian/ bullseye-updates |g' /etc/apt/sources.list \
+# Rewrite archived base sources to the mirror selected for this region.
+RUN sed -i -e 's|http://archive.debian.org/debian/ bullseye |{{ SONIC_DEB_MIRROR }} bullseye |g' -e 's|http://archive.debian.org/debian/ bullseye-updates |{{ SONIC_DEB_MIRROR }} bullseye-updates |g' /etc/apt/sources.list \
     && sed -i '/^deb-src/d' /etc/apt/sources.list
 COPY ["no_install_recommend_suggest", "/etc/apt/apt.conf.d"]
 COPY ["no-check-valid-until", "/etc/apt/apt.conf.d"]
@@ -76,7 +76,7 @@ RUN apt-get -t bullseye-backports -y install rsyslog
 
 # Route pip through a fast reachable mirror; files.pythonhosted.org times out here.
 # COPY local config => no URL in RUN commands (avoids SONiC buildinfo URL check).
-COPY ["pip.conf", "/etc/pip.conf"]
+COPY ["pip.conf.{{ SONIC_BUILD_REGION }}", "/etc/pip.conf"]
 
 # Upgrade pip via PyPI and uninstall the Debian version
 RUN pip3 install --upgrade pip

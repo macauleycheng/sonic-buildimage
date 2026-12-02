@@ -4,12 +4,11 @@ FROM docker-base-bullseye-{{DOCKER_USERNAME}}:{{DOCKER_USERTAG}}
 ## Make apt-get non-interactive
 ENV DEBIAN_FRONTEND=noninteractive
 
-# ROUND30: security -> archive.debian.org (aliyun 114.66.251.x timing out; archive now fast & complete).
-# Order: security FIRST so the main-url sed cannot rewrite debian-security into tuna (404).
-RUN sed -i -e 's|http://deb.debian.org/debian-security/|http://archive.debian.org/debian-security/|g' -e 's|http://deb.debian.org/debian/|https://mirrors.tuna.tsinghua.edu.cn/debian/|g' /etc/apt/sources.list
+# Normalize inherited sources to the regional mirror; security stays archived.
+RUN sed -i -e 's|http://deb.debian.org/debian-security/|{{ SONIC_SECURITY_MIRROR }}|g' -e 's|http://deb.debian.org/debian/|{{ SONIC_DEB_MIRROR }}|g' /etc/apt/sources.list
 
 # ROUND19: global pip mirror so CE-side pip3 installs do not hit files.pythonhosted.org
-COPY ["pip.conf", "/etc/pip.conf"]
+COPY ["pip.conf.{{ SONIC_BUILD_REGION }}", "/etc/pip.conf"]
 
 RUN apt-get update         && \
     apt-get install -y        \
