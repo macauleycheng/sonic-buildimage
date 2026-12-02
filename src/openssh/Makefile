@@ -12,7 +12,7 @@ $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	rm -rf ./openssh-server
 	# Shallow clone of the needed tag only; the full history clone is large and
 	# often fails with "RPC failed; curl 56"
-	git clone --depth 1 --branch debian/1\%$(OPENSSH_VERSION) https://salsa.debian.org/ssh-team/openssh.git openssh-server
+	for r in 1 2 3 4 5 6 7 8 9 10; do git clone --depth 1 --branch debian/1\%$(OPENSSH_VERSION) https://salsa.debian.org/ssh-team/openssh.git openssh-server && break; sleep 5; done
 	pushd ./openssh-server
 
 	# Check out tag: debian/1%8.4p1-5

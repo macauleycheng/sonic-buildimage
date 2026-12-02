@@ -7,7 +7,7 @@ DERIVED_TARGET = $(HSFLOWD_DBG)
 
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	rm -fr ./host-sflow
-	git clone https://github.com/sflow/host-sflow
+	for r in 1 2 3 4 5 6 7 8 9 10; do git clone https://gh-proxy.com/https://github.com/sflow/host-sflow && break; sleep 5; done
 
 	pushd ./host-sflow
 	git checkout -b sflow tags/v$(HSFLOWD_VERSION)-$(HSFLOWD_SUBVERSION)

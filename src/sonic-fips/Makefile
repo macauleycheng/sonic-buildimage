@@ -10,7 +10,7 @@ MAIN_TARGET = $(SYMCRYPT_OPENSSL)
 
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	if [ "$(SONIC_FIPS_BUILD_FROM_SOURCE)" == "y" ]; then
-	  git clone -b "$(FIPS_VERSION)" https://github.com/Azure/sonic-fips
+	  for r in 1 2 3 4 5 6 7 8 9 10; do git clone -b "$(FIPS_VERSION)" https://gitclone.com/github.com/Azure/sonic-fips && break; sleep 5; done
 	  push sonic-fips
 	  git submodule update --init
 	  push src/SymCrypt; git submodule update --init -- jitterentropy-library; pop

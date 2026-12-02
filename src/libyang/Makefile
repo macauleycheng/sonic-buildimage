@@ -8,7 +8,7 @@ DERIVED_TARGETS = $(LIBYANG_DEV) $(LIBYANG_DBGSYM) $(LIBYANG_PY3) $(LIBYANG_CPP)
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
         # Obtaining the libyang
 	rm -fr ./libyang-$(LIBYANG_VERSION)
-	git clone https://github.com/CESNET/libyang.git libyang-$(LIBYANG_VERSION)
+	for r in 1 2 3 4 5 6 7 8 9 10; do git clone https://gh-proxy.com/https://github.com/CESNET/libyang.git libyang-$(LIBYANG_VERSION) && break; sleep 5; done
 	pushd libyang-$(LIBYANG_VERSION)
 	git checkout tags/v1.0-r4 -b libyang
 	# Apply patch series
