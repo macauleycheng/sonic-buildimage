@@ -192,7 +192,7 @@ SONIC_OVERRIDE_BUILD_VARS += SONIC_VERSION_CACHE_SOURCE=$(SONIC_VERSION_CACHE_SO
 export SONIC_VERSION_CACHE SONIC_VERSION_CACHE_SOURCE
 
 ifeq ($(SONIC_BUILD_REGION),cn)
-SONIC_DEB_MIRROR = https://mirrors.tuna.tsinghua.edu.cn/debian/
+SONIC_DEB_MIRROR = http://mirrors.tuna.tsinghua.edu.cn/debian/
 SONIC_SECURITY_MIRROR = http://archive.debian.org/debian-security/
 SONIC_PIP_INDEX = https://pypi.tuna.tsinghua.edu.cn/simple
 SONIC_GOPROXY = https://goproxy.cn,direct
