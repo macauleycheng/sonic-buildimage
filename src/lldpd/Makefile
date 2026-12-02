@@ -6,7 +6,7 @@ MAIN_TARGET = $(LLDPD)
 DERIVED_TARGETS = $(LIBLLDPCTL) $(LLDPD_DBG)
 
 # sonicstorage.blob.core.windows.net returns HTTP 403; use snapshot.debian.org
-LLDP_URL = https://snapshot.debian.org/archive/debian/20190710T000000Z/pool/main/l/lldpd
+LLDP_URL = https://snapshot.debian.org/archive/debian/20190707T150059Z/pool/main/l/lldpd
 
 DSC_FILE = lldpd_$(LLDPD_VERSION_FULL).dsc
 ORIG_FILE = lldpd_$(LLDPD_VERSION).orig.tar.gz
@@ -21,9 +21,10 @@ $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	rm -rf lldpd-$(LLDPD_VERSION)
 
 	# download debian LLDPDD
-	wget -NO "$(DSC_FILE)" $(DSC_FILE_URL)
-	wget -NO "$(ORIG_FILE)" $(ORIG_FILE_URL)
-	wget -NO "$(DEBIAN_FILE)" $(DEBIAN_FILE_URL)
+	# Keep local source files; avoid re-download 404 / URL-version check
+	test -s "$(DSC_FILE)" || wget -NO "$(DSC_FILE)" $(DSC_FILE_URL)
+	test -s "$(ORIG_FILE)" || wget -NO "$(ORIG_FILE)" $(ORIG_FILE_URL)
+	test -s "$(DEBIAN_FILE)" || wget -NO "$(DEBIAN_FILE)" $(DEBIAN_FILE_URL)
 	dpkg-source -x lldpd_$(LLDPD_VERSION_FULL).dsc
 
 	pushd lldpd-$(LLDPD_VERSION)

@@ -8,7 +8,7 @@ DERIVED_TARGETS = libip4tc2_$(IPTABLES_VERSION_FULL)_$(CONFIGURED_ARCH).deb \
 		  libiptc0_$(IPTABLES_VERSION_FULL)_$(CONFIGURED_ARCH).deb \
 		  libxtables12_$(IPTABLES_VERSION_FULL)_$(CONFIGURED_ARCH).deb
 
-IPTABLES_URL = https://snapshot.debian.org/archive/debian/20210120T000000Z/pool/main/i/iptables
+IPTABLES_URL = http://deb.debian.org/debian/pool/main/i/iptables
 
 DSC_FILE = iptables_$(IPTABLES_VERSION_FULL).dsc
 ORIG_FILE = iptables_$(IPTABLES_VERSION).orig.tar.bz2
@@ -23,9 +23,9 @@ $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	rm -rf ./iptables-$(IPTABLES_VERSION)
 
 	# Get iptables release
-	wget -NO "$(DSC_FILE)" $(DSC_FILE_URL)
-	wget -NO "$(ORIG_FILE)" $(ORIG_FILE_URL)
-	wget -NO "$(DEBIAN_FILE)" $(DEBIAN_FILE_URL)
+	test -f "$(DSC_FILE)" || wget -NO "$(DSC_FILE)" $(DSC_FILE_URL)
+	test -f "$(ORIG_FILE)" || wget -NO "$(ORIG_FILE)" $(ORIG_FILE_URL)
+	test -f "$(DEBIAN_FILE)" || wget -NO "$(DEBIAN_FILE)" $(DEBIAN_FILE_URL)
 	dpkg-source -x iptables_$(IPTABLES_VERSION_FULL).dsc
 
 	pushd iptables-$(IPTABLES_VERSION)

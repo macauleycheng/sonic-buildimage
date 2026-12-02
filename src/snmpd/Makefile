@@ -38,8 +38,11 @@ endif
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	rm -rf net-snmp-$(SNMPD_VERSION)
 
-	# download debian net-snmp
-	dget -u $(NET_SNMP_URL)/net-snmp_$(SNMPD_VERSION_FULL).dsc
+	# download debian net-snmp (local first, then explicit unpack)
+	test -f net-snmp_$(SNMPD_VERSION_FULL).dsc || wget -NO net-snmp_$(SNMPD_VERSION_FULL).dsc $(NET_SNMP_URL)/net-snmp_$(SNMPD_VERSION_FULL).dsc
+	test -f net-snmp_$(SNMPD_VERSION).orig.tar.xz || wget -NO net-snmp_$(SNMPD_VERSION).orig.tar.xz $(NET_SNMP_URL)/net-snmp_$(SNMPD_VERSION).orig.tar.xz
+	test -f net-snmp_$(SNMPD_VERSION_FULL).debian.tar.xz || wget -NO net-snmp_$(SNMPD_VERSION_FULL).debian.tar.xz $(NET_SNMP_URL)/net-snmp_$(SNMPD_VERSION_FULL).debian.tar.xz
+	dpkg-source -x net-snmp_$(SNMPD_VERSION_FULL).dsc
 
 	pushd net-snmp-$(SNMPD_VERSION)
 	git init
