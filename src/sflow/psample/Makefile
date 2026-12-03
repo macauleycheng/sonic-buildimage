@@ -7,7 +7,7 @@ MAIN_TARGET = $(PSAMPLE)
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 
 	rm -fr ./libpsample
-	git clone https://github.com/Mellanox/libpsample.git
+	for r in 1 2 3 4 5 6 7 8 9 10; do git clone https://gh-proxy.com/https://github.com/Mellanox/libpsample.git && break; sleep 5; done
 	cp -r debian libpsample
 
 	pushd ./libpsample

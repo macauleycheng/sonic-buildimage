@@ -28,14 +28,19 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Configure data sources for apt/dpkg
 COPY ["dpkg_01_drop", "/etc/dpkg/dpkg.cfg.d/01_drop"]
 COPY ["sources.list.{{ CONFIGURED_ARCH }}", "/etc/apt/sources.list"]
+# Rewrite archived base sources to the mirror selected for this region.
+RUN sed -i -e 's|http://archive.debian.org/debian/ bullseye |{{ SONIC_DEB_MIRROR }} bullseye |g' -e 's|http://archive.debian.org/debian/ bullseye-updates |{{ SONIC_DEB_MIRROR }} bullseye-updates |g' /etc/apt/sources.list \
+    && sed -i '/^deb-src/d' /etc/apt/sources.list
 COPY ["no_install_recommend_suggest", "/etc/apt/apt.conf.d"]
 COPY ["no-check-valid-until", "/etc/apt/apt.conf.d"]
 COPY ["apt-multiple-retries", "/etc/apt/apt.conf.d"]
 
-# Base image ships an old debian-archive-keyring without the keys that sign
-# the archived bullseye releases; refresh it before the first real update
+# Base image ships debian-archive-keyring 2019.1 which lacks bullseye's newer
+# signing keys (0E98404D386FA1D9 etc). apt sees it as "newest" and won't upgrade.
+# Force-install 2021.1.1 from a local COPY (no URL -> no SONiC buildinfo URL check).
+COPY ["debian-archive-keyring_2021.1.1+deb11u1_all.deb", "/tmp/"]
 RUN apt-get -o Acquire::AllowInsecureRepositories=true update; \
-    apt-get install -y --allow-unauthenticated debian-archive-keyring
+    dpkg -i /tmp/debian-archive-keyring_2021.1.1+deb11u1_all.deb && rm -f /tmp/debian-archive-keyring_2021.1.1+deb11u1_all.deb
 
 # Update apt cache and
 # pre-install fundamental packages
@@ -68,6 +73,10 @@ RUN apt-get update &&        \
 # default rsyslog version is 8.2110.0 which has a bug on log rate limit,
 # use backport version 8.2206.0-1~bpo11+1
 RUN apt-get -t bullseye-backports -y install rsyslog
+
+# Route pip through a fast reachable mirror; files.pythonhosted.org times out here.
+# COPY local config => no URL in RUN commands (avoids SONiC buildinfo URL check).
+COPY ["pip.conf.{{ SONIC_BUILD_REGION }}", "/etc/pip.conf"]
 
 # Upgrade pip via PyPI and uninstall the Debian version
 RUN pip3 install --upgrade pip

@@ -7,7 +7,7 @@ MAIN_TARGET = $(SFLOWTOOL)
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 
 	rm -fr ./sflowtool
-	git clone https://github.com/sflow/sflowtool
+	for r in 1 2 3 4 5 6 7 8 9 10; do git clone https://gh-proxy.com/https://github.com/sflow/sflowtool && break; sleep 5; done
 	cp -r debian sflowtool
 
 	pushd ./sflowtool

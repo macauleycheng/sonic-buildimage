@@ -37,6 +37,11 @@ if [ -z "$DISTRO" ]; then
         [ -z "$DISTRO" ] && DISTRO=jessie
     fi
 fi
+# DISTRO_URL_GUARD: sources.list with [arch=...] prefix makes awk $3 a URL,
+# not a codename. Guard against that so ENV DISTRO stays a valid token.
+if [[ "$DISTRO" == http* ]]; then
+    DISTRO="${BLDENV:-bullseye}"
+fi
 
 if [[ "$IMAGENAME" == sonic-slave-* ]] || [[ "$IMAGENAME" == docker-base-* ]] || [[ "$IMAGENAME" == docker-ptf ]]; then
     scripts/build_mirror_config.sh ${DOCKERFILE_PATH} $ARCH $DISTRO

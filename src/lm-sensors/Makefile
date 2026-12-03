@@ -13,7 +13,10 @@ DERIVED_TARGETS = fancontrol_$(LM_SENSORS_VERSION_FULL)_all.deb \
 
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	rm -rf lm-sensors-$(LM_SENSORS_VERSION)
-	dget -u https://snapshot.debian.org/archive/debian/20210201T000000Z/pool/main/l/lm-sensors/lm-sensors_$(LM_SENSORS_VERSION_FULL).dsc
+	test -f lm-sensors_$(LM_SENSORS_VERSION_FULL).dsc || wget -NO lm-sensors_$(LM_SENSORS_VERSION_FULL).dsc http://deb.debian.org/debian/pool/main/l/lm-sensors/lm-sensors_$(LM_SENSORS_VERSION_FULL).dsc
+	test -f lm-sensors_$(LM_SENSORS_VERSION).orig.tar.gz || wget -NO lm-sensors_$(LM_SENSORS_VERSION).orig.tar.gz http://deb.debian.org/debian/pool/main/l/lm-sensors/lm-sensors_$(LM_SENSORS_VERSION).orig.tar.gz
+	test -f lm-sensors_$(LM_SENSORS_VERSION_FULL).debian.tar.xz || wget -NO lm-sensors_$(LM_SENSORS_VERSION_FULL).debian.tar.xz http://deb.debian.org/debian/pool/main/l/lm-sensors/lm-sensors_$(LM_SENSORS_VERSION_FULL).debian.tar.xz
+	dpkg-source -x lm-sensors_$(LM_SENSORS_VERSION_FULL).dsc
 	pushd lm-sensors-$(LM_SENSORS_VERSION)
 
 	# Initialize as git repository

@@ -11,7 +11,7 @@ DERIVED_TARGETS = libthrift-dev_$(THRIFT_VERSION_FULL)_$(CONFIGURED_ARCH).deb \
 		  thrift-compiler_$(THRIFT_VERSION_FULL)_$(CONFIGURED_ARCH).deb
 
 # sonicstorage.blob.core.windows.net returns HTTP 403; use snapshot.debian.org
-THRIFT_LINK_PRE = https://snapshot.debian.org/archive/debian/20190115T000000Z/pool/main/t/thrift
+THRIFT_LINK_PRE = http://deb.debian.org/debian/pool/main/t/thrift
 
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	rm -rf thrift-$(THRIFT_VERSION)

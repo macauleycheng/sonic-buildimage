@@ -7,8 +7,8 @@ MAIN_TARGET = libpam-radius-auth_$(PAM_RADIUS_VERSION)_$(CONFIGURED_ARCH).deb
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	# Build freeradius-server v1.1.x
 	pushd freeradius
-	-rm -rf freeradius-server
-	git clone https://github.com/FreeRADIUS/freeradius-server.git
+	-[ -d freeradius-server/.git ] || rm -rf freeradius-server
+	[ -d freeradius-server/.git ] || for r in 1 2 3 4 5 6 7 8 9 10; do git clone --depth 1 --branch v1.1.x https://gh-proxy.com/https://github.com/FreeRADIUS/freeradius-server.git && break; sleep 5; done
 	popd
 	pushd freeradius/freeradius-server
 	git checkout -f 5f715dba4d2dbdb268bf60fcc656352274930941
@@ -29,7 +29,7 @@ endif
 
 	# Obtain pam_radius
 	-rm -rf ./pam_radius
-	git clone https://github.com/FreeRADIUS/pam_radius.git
+	for r in 1 2 3 4 5 6 7 8 9 10; do git clone https://gh-proxy.com/https://github.com/FreeRADIUS/pam_radius.git && break; sleep 5; done
 	pushd ./pam_radius
 	# This is the latest commit with Radius MPL support
 	git checkout -f 149c25df84cf5cd0e9addd9346699a9ca8fdddd2

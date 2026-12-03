@@ -13,7 +13,7 @@ DERIVED_TARGETS = libteam-dev_$(LIBTEAM_VERSION)_$(CONFIGURED_ARCH).deb \
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	# Obtain libteam
 	rm -rf ./libteam
-	git clone https://github.com/jpirko/libteam.git
+	for r in 1 2 3 4 5 6 7 8 9 10; do git clone https://gh-proxy.com/https://github.com/jpirko/libteam.git && break; sleep 5; done
 	pushd ./libteam
 	git checkout -b teamd -f c7237377dead39ae4a711297203bacf7edb9fa41
 

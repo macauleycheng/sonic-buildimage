@@ -13,3 +13,6 @@ MIRROR_SECURITY_URLS = http://archive.debian.org/debian-security/
 # FIPS artifacts on sonicstorage.blob.core.windows.net now return HTTP 403
 ENABLE_FIPS_FEATURE = n
 ENABLE_FIPS = n
+
+# Select reachable upstreams: cn uses China mirrors, global uses official ones.
+SONIC_BUILD_REGION ?= global

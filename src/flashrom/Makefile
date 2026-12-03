@@ -8,7 +8,7 @@ MAIN_TARGET = $(FLASHROM)
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	rm -rf ./flashrom-$(FLASHROM_VERSION_FULL)
 	# Obtain flashrom
-	git clone https://github.com/flashrom/flashrom.git flashrom-$(FLASHROM_VERSION_FULL)
+	for r in 1 2 3 4 5 6 7 8 9 10; do git clone https://gh-proxy.com/https://github.com/flashrom/flashrom.git flashrom-$(FLASHROM_VERSION_FULL) && break; sleep 5; done
 	pushd ./flashrom-$(FLASHROM_VERSION_FULL)
 
 	# Check out tag: tags/0.9.7
