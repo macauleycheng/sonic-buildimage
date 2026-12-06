@@ -9,7 +9,7 @@ $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	rm -rf ./debootstrap-$(DEBOOTSTRAP_VERSION) ./debootstrap*.{deb,udeb,dsc}
 
 	# Get source package
-	dget https://snapshot.debian.org/archive/debian/20220801T000000Z/pool/main/d/debootstrap/debootstrap_$(DEBOOTSTRAP_VERSION).dsc
+	dget http://archive.debian.org/debian/pool/main/d/debootstrap/debootstrap_$(DEBOOTSTRAP_VERSION).dsc
 
 	# Build source and Debian packages
 	pushd debootstrap-$(DEBOOTSTRAP_VERSION)
