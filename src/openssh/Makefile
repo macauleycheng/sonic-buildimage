@@ -12,7 +12,9 @@ DERIVED_TARGETS = openssh-server-dbgsym_$(OPENSSH_VERSION)_$(CONFIGURED_ARCH).de
 $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	# Obtain openssh: https://salsa.debian.org/ssh-team/openssh/-/tree/debian/1%258.4p1-5
 	rm -rf ./openssh-server
-	git clone https://salsa.debian.org/ssh-team/openssh.git openssh-server
+	# Shallow clone of the needed tag only; the full history clone is large and
+	# often fails with "RPC failed; curl 56"
+	git clone --depth 1 --branch debian/1\%$(OPENSSH_VERSION) https://salsa.debian.org/ssh-team/openssh.git openssh-server
 	pushd ./openssh-server
 
 	# Check out tag: debian/1%8.4p1-5
