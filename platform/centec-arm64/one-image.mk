@@ -1,7 +1,7 @@
 # sonic centec one image installer
 
-SONIC_ONE_IMAGE = sonic-centec-arm64.bin
-$(SONIC_ONE_IMAGE)_MACHINE = centec-arm64
+SONIC_ONE_IMAGE = sonic-embedway_bs8120_48y8c.bin
+$(SONIC_ONE_IMAGE)_MACHINE = embedway_bs8120_48y8c
 $(SONIC_ONE_IMAGE)_IMAGE_TYPE = onie
 
 $(SONIC_ONE_IMAGE)_INSTALLS += $(SYSTEMD_SONIC_GENERATOR)
