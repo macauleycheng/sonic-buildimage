@@ -5,7 +5,8 @@ FROM docker-base-bullseye-{{DOCKER_USERNAME}}:{{DOCKER_USERTAG}}
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Normalize inherited sources to the regional mirror; security stays archived.
-RUN sed -i -e 's|http://deb.debian.org/debian-security/|{{ SONIC_SECURITY_MIRROR }}|g' -e 's|http://deb.debian.org/debian/|{{ SONIC_DEB_MIRROR }}|g' /etc/apt/sources.list
+RUN sed -i -e 's|http://deb.debian.org/debian-security/|{{ SONIC_SECURITY_MIRROR }}|g' -e 's|http://archive.debian.org/debian-security/|{{ SONIC_SECURITY_MIRROR }}|g' -e 's|http://deb.debian.org/debian/|{{ SONIC_DEB_MIRROR }}|g' -e 's|http://archive.debian.org/debian/|{{ SONIC_DEB_MIRROR }}|g' /etc/apt/sources.list
+RUN sed -i -e '/bullseye-backports/d' /etc/apt/sources.list
 
 # ROUND19: global pip mirror so CE-side pip3 installs do not hit files.pythonhosted.org
 COPY ["pip.conf.{{ SONIC_BUILD_REGION }}", "/etc/pip.conf"]
