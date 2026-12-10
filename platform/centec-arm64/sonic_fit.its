@@ -48,6 +48,18 @@
 				algo = "crc32";			
 			};
 		};
+		bs8120_fdt {
+			description = "placeholder dtb for E2000Q / BS8120";
+			data = /incbin/("./e2000q-bs8120.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x88000000>;
+			hash {
+				algo = "crc32";
+			};
+		};
 	};
 	configurations {
 		default = "arm64-centec_e530_24x2c-r0";
@@ -86,5 +98,11 @@
 			ramdisk = "initramfs";
 			fdt = "ctc_fdt";
 			};
+		arm64-embedway_bs8120_48y8c-r0 {
+			description = "config for arm64-embedway_bs8120_48y8c-r0";
+			kernel = "kernel_ctc";
+			ramdisk = "initramfs";
+			fdt = "bs8120_fdt";
+		};
 	};
 };
