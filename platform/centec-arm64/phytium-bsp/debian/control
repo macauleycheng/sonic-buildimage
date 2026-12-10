@@ -1,0 +1,10 @@
+Source: phytium-bsp
+Section: main
+Priority: extra
+Maintainer: SONiC Centec port <sonic@localhost>
+Build-Depends: debhelper (>= 8.0.0), device-tree-compiler
+Standards-Version: 3.9.3
+
+Package: phytium-bsp
+Architecture: arm64
+Description: device tree blobs for Phytium E2000 (PE2204) based Centec switches

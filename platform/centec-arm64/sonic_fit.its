@@ -48,6 +48,17 @@
 				algo = "crc32";			
 			};
 		};
+		phytium_fdt {
+			description = "dtb for Phytium PE2204 (Embedway BS8120-48Y8C)";
+			data = /incbin/("./pe2204-embedway-bs8120_48y8c_8096.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			load = <0x88000000>;
+			hash {
+				algo = "crc32";
+			};
+		};
 	};
 	configurations {
 		default = "arm64-centec_e530_24x2c-r0";
@@ -85,6 +96,13 @@
 			kernel = "kernel_ctc";
 			ramdisk = "initramfs";
 			fdt = "ctc_fdt";
+			};
+
+		arm64-embedway_bs8120-r0 {
+			description = "config for arm64-embedway_bs8120-r0";
+			kernel = "kernel_ctc";
+			ramdisk = "initramfs";
+			fdt = "phytium_fdt";
 			};
 	};
 };

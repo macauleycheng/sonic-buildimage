@@ -1,0 +1,5 @@
+phytium-bsp (1.0) unstable; urgency=low
+
+  * Initial release: Embedway BS8120-48Y8C dtb
+
+ -- SONiC Centec port <sonic@localhost>  Wed, 09 Dec 2026 06:00:00 +0000

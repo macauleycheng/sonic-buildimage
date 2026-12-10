@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(MAKE) -C src/dts
+
+override_dh_auto_clean:
+	$(MAKE) -C src/dts clean
+
+override_dh_auto_test:
+
+override_dh_auto_install:
